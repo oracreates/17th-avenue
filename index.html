@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>17th Avenue</title>
+<meta name="claude:search" content="An online culture magazine layout for 17th Avenue, covering culture, art, animation and music. Readers browse a cover story, filter stories by section and open them. The headlines are samples.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#0d0d0d;--blue:#2438ff;--rule:#0d0d0d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101012;--ink:#f4f4f2;--blue:#8f9bff;--rule:#f4f4f2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101012;--ink:#f4f4f2;--blue:#8f9bff;--rule:#f4f4f2;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Newsreader,Georgia,serif}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+h1,h2,h3,nav,button,.tag{font-family:Archivo,Arial,sans-serif;margin:0}
+h1{font-stretch:62%;font-weight:900;font-size:clamp(3.6rem,17.5vw,12.5rem);line-height:.9;text-align:center;white-space:nowrap;padding:16px 0 8px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;border-block:3px solid var(--rule)}
+button{background:none;border:0;color:inherit;cursor:pointer;font-weight:600;font-size:.95rem;padding:11px 12px}
+nav button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.art{display:flex;align-items:flex-end;padding:12px;color:#fff;font:900 clamp(3rem,9vw,7rem)/.8 Archivo,Arial;font-stretch:62%;background:var(--c);aspect-ratio:4/5;overflow:hidden}
+.lead{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end;padding-block:24px;border-bottom:1px solid var(--rule)}
+.lead h2{font-size:clamp(2rem,6vw,4.4rem);font-weight:900;font-stretch:75%;line-height:.98}
+.tag{font-size:.85rem;font-weight:700;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:32px 20px;padding-block:28px}
+article{cursor:pointer}
+article h3{font-size:1.35rem;line-height:1.12;margin:4px 0}
+article p{margin:0}
+article:hover h3{text-decoration:underline}
+dialog{max-width:600px;width:92%;background:var(--bg);color:var(--ink);border:3px solid var(--rule);padding:24px}
+.join{background:#2438ff;color:#fff;padding:48px 16px;text-align:center}
+.join form{max-width:520px;margin:auto;display:grid;gap:8px}.join input,.join textarea,.join form button{font:inherit;padding:11px;border:0;border-radius:4px;background:#fff;color:#0d0d0d}
+.join h2{font-size:clamp(2rem,7vw,4rem);font-stretch:70%;font-weight:900;line-height:1}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+footer{padding:24px 16px;text-align:center;font-size:.95rem}
+@media(max-width:640px){.lead{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>17TH AVENUE</h1>
+<nav aria-label="Sections"></nav></header>
+<main class="wrap">
+<div class="lead"><div class="art" style="--c:#e8432e">COVER<br>STAR</div>
+<div><span class="tag">Cover story</span><h2>The culture kids building their own street</h2><p>Meet the artists, animators and musicians who would rather own the block than wait for an invite.</p><button id="read" style="padding-left:0;text-decoration:underline">Read the cover story</button></div></div>
+<div class="grid" id="grid"></div>
+</main>
+<section class="join"><h2>Got a story, a sketch or a song?</h2><p>17th Avenue wants to feature you.</p>
+<form id="pitch"><input name="name" placeholder="Your name" aria-label="Your name" required maxlength="80"><input name="contact" placeholder="Email or @handle" aria-label="Email or handle" required minlength="3" maxlength="120"><textarea name="message" placeholder="Tell us about your work (10+ characters)" aria-label="Your pitch" required minlength="10" maxlength="2000" rows="4"></textarea><button>Send pitch</button><p id="status" role="status"></p></form></section>
+<footer>17th Avenue: culture, art, animation and music.</footer>
+<dialog id="d"><span class="tag" id="dt"></span><h2 id="dh"></h2><p id="dp"></p><p id="db" style="white-space:pre-line"></p><form method="dialog"><button style="border:2px solid">Close</button></form></dialog>
+<script>
+const URL_='https://mguwshcntwrprgmnaeje.supabase.co/rest/v1/',KEY='sb_publishable_nbmDXViWNwmNkEfzFroFhA_yyEqTV1E';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let s=[
+['Culture','Why your childhood cartoons still dress you','Nostalgia is a wardrobe, and we keep going back to it.','#0f7a55','90s'],
+['Art','Studio visit: inside a digital artist’s night shift','One tablet, bad light, big plans.','#2438ff','ART'],
+['Animation','How to make a character walk like they’re from here','Swagger starts in the keyframes.','#f08a00','12 FPS'],
+['Music','Five songs we’d animate tomorrow','Tracks that already look like music videos.','#8b2fd1','PLAY'],
+['Culture','Resident of the Avenue: one creative, ten questions','Our recurring interview series.','#c2185b','Q&A'],
+['Art','The wall: new work from young illustrators','A monthly gallery of readers’ pieces.','#111','WALL']];
+const g=document.getElementById('grid'),d=document.getElementById('d'),nav=document.querySelector('nav');
+function show(t,h,p,b=''){db.textContent=b;dt.textContent=t;dh.textContent=h;dp.textContent=p;d.showModal()}
+function draw(f){g.innerHTML='';s.filter(x=>f==='All'||x[0]===f).forEach(([t,h,p,c,w,b,img])=>{const a=document.createElement('article');a.tabIndex=0;a.innerHTML=`<div class="art" style="--c:${esc(c)}">${img?'':esc(w)}</div><span class="tag">${esc(t)}</span><h3>${esc(h)}</h3><p>${esc(p)}</p>`;if(img)Object.assign(a.firstChild.style,{backgroundImage:`url("${encodeURI(img)}")`,backgroundSize:'cover'});a.onclick=()=>show(t,h,p,b);a.onkeydown=e=>{if(e.key==='Enter')show(t,h,p,b)};g.append(a)});[...nav.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===f))}
+['All','Culture','Art','Animation','Music'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>draw(n);nav.append(b)});
+document.getElementById('read').onclick=()=>show('Cover story','The culture kids building their own street','Meet the artists, animators and musicians who would rather own the block than wait for an invite.');
+draw('All');
+fetch(URL_+'stories?select=*&order=created_at.desc',{headers:{apikey:KEY}}).then(r=>r.ok?r.json():Promise.reject()).then(rows=>{
+const c=rows.find(r=>r.is_cover);
+if(c){const l=document.querySelector('.lead');l.querySelector('h2').textContent=c.title;l.querySelector('p').textContent=c.summary;document.getElementById('read').onclick=()=>show('Cover story',c.title,c.summary,c.body);
+const art=l.querySelector('.art');art.textContent=c.image_url?'':c.cover_word;art.style.setProperty('--c',c.color);if(c.image_url)Object.assign(art.style,{backgroundImage:`url("${encodeURI(c.image_url)}")`,backgroundSize:'cover'})}
+s=rows.filter(r=>r!==c).map(r=>[r.section,r.title,r.summary,r.color,r.cover_word,r.body,r.image_url]);draw('All')}).catch(()=>{});
+const f=document.getElementById('pitch'),st=document.getElementById('status');
+f.onsubmit=async e=>{e.preventDefault();st.textContent='Sending…';
+try{const r=await fetch(URL_+'pitches',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+if(!r.ok)throw 0;f.reset();st.textContent='Pitch sent. Thank you.'}catch{st.textContent='That didn’t send. Check your connection and try again.'}};
+</script>
+</body>
+</html>
