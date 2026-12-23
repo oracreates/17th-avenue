@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>17th Avenue team desk</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;color-scheme:light dark}
+h1{font-size:2rem;border-bottom:5px solid #2438ff}
+input,textarea,select,button{font:inherit;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+label.c{display:block}label.c input{width:auto;margin-right:8px}
+button{background:#2438ff;color:#fff;border:0;border-radius:6px;cursor:pointer}
+.row{border:1px solid #8886;border-radius:6px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.row button{width:auto;margin-right:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>17th Avenue team desk</h1>
+<p id="msg" role="status"></p>
+<form id="login">
+<input id="email" type="email" placeholder="Team email" required autocomplete="username">
+<input id="pass" type="password" placeholder="Password" required autocomplete="current-password">
+<button>Sign in</button>
+</form>
+<main id="desk" hidden>
+<h2 id="formTitle">New story</h2>
+<form id="story">
+<select name="section"><option>Culture</option><option>Art</option><option>Animation</option><option>Music</option></select>
+<input name="title" placeholder="Headline" required>
+<input name="summary" placeholder="One-line summary">
+<textarea name="body" rows="8" placeholder="Full story"></textarea>
+<label>Picture (PNG, JPG, GIF or WebP, up to 5 MB)<input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+<label class="c"><input type="checkbox" name="published">Show on the site</label>
+<label class="c"><input type="checkbox" name="is_cover">Make this the cover story</label>
+<button id="save">Save story</button>
+<button type="button" id="cancel">Clear form</button>
+</form>
+<h2>Stories</h2><div id="list"></div>
+<h2>Pitches</h2><div id="pitches"></div>
+</main>
+<script>
+const BASE='https://mguwshcntwrprgmnaeje.supabase.co',KEY='sb_publishable_nbmDXViWNwmNkEfzFroFhA_yyEqTV1E';
+const $=id=>document.getElementById(id),f=$('story');
+let token,editing=null;
+const say=t=>$('msg').textContent=t;
+async function api(path,o={}){
+  const r=await fetch(BASE+path,{...o,headers:{apikey:KEY,...(token&&{Authorization:'Bearer '+token}),...o.headers}});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(r.status===401?'Session ended. Reload the page and sign in again.':e.message||e.msg||e.error_description||'Request failed ('+r.status+')')}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const json=(method,body)=>({method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
+function reset(){editing=null;f.reset();$('formTitle').textContent='New story'}
+async function load(){
+  const rows=await api('/rest/v1/stories?select=*&order=created_at.desc');
+  $('list').replaceChildren(...rows.map(s=>{
+    const d=el('div','');d.className='row';
+    const edit=el('button','Edit'),del=el('button','Delete');
+    edit.onclick=()=>{editing=s;$('formTitle').textContent='Editing story';for(const k of ['section','title','summary','body'])f[k].value=s[k];f.published.checked=s.published;f.is_cover.checked=s.is_cover;f.scrollIntoView()};
+    del.onclick=async()=>{if(!confirm('Delete "'+s.title+'"?'))return;try{await api('/rest/v1/stories?id=eq.'+s.id,{method:'DELETE'});if(editing?.id===s.id)reset();await load()}catch(e){say(e.message)}};
+    d.append(el('p',s.title+' ('+s.section+(s.is_cover?', cover':'')+(s.published?', live':', hidden')+')'),edit,del);return d}));
+  const p=await api('/rest/v1/pitches?select=*&order=created_at.desc');
+  $('pitches').replaceChildren(...p.map(x=>{const d=el('div',x.name+' | '+x.contact+': '+x.message);d.className='row';return d}));
+}
+$('login').onsubmit=async e=>{e.preventDefault();say('Signing in…');token=null;
+  try{const a=await api('/auth/v1/token?grant_type=password',json('POST',{email:$('email').value,password:$('pass').value}));token=a.access_token;
+    const me=await api('/rest/v1/editors?select=email');
+    if(!me.length){token=null;return say('This account isn’t on the team list.')}
+    $('login').hidden=true;$('desk').hidden=false;say('');await load()}catch(e){say(e.message)}};
+f.onsubmit=async e=>{e.preventDefault();$('save').disabled=true;say('Saving…');
+  try{
+    const row={section:f.section.value,title:f.title.value,summary:f.summary.value,body:f.body.value,published:f.published.checked,is_cover:f.is_cover.checked};
+    const file=$('file').files[0];
+    if(file){const name=Date.now()+'.'+file.type.split('/')[1];
+      await api('/storage/v1/object/covers/'+name,{method:'POST',headers:{'Content-Type':file.type},body:file});
+      row.image_url=BASE+'/storage/v1/object/public/covers/'+name}
+    const saved=await api('/rest/v1/stories'+(editing?'?id=eq.'+editing.id:''),{method:editing?'PATCH':'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(row)});
+    if(row.is_cover)await api('/rest/v1/stories?is_cover=eq.true&id=neq.'+saved[0].id,json('PATCH',{is_cover:false}));
+    reset();await load();say('Saved.')
+  }catch(e){say(e.message)}
+  $('save').disabled=false};
+$('cancel').onclick=reset;
+</script>
+</body>
+</html>
